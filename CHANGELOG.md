@@ -9,6 +9,11 @@ El cierre de cada gate AI-DLC corta versión (Gate 0 → 0.1.0, Gate 1 → 0.2.0
 
 ## [Unreleased]
 
+## [0.6.0-rc.3] - 2026-12-04
+
+Corrige el incidente del 2026-11-27: tras un apagón, Jellyfin volvió sin red y estuvo 7 días
+inaccesible aunque Docker lo daba por sano. Sigue siendo candidata del Gate 5.
+
 ### Corregido
 - **Jellyfin podía quedar sin red tras un apagón y seguir marcado como sano.** Pasó el 2026-11-27 en
   nidavellir: el contenedor volvió solo con `lo` y estuvo 7 días inaccesible por la LAN y por el
@@ -235,7 +240,8 @@ publica la primera `bragi-sync` para el receptor.
   escenarios de abuso, C4 de contexto, journey, requirementDiagram, DFD y DREAD inicial.
 - Checklists de gates 0–5.
 
-[Unreleased]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.2...HEAD
+[Unreleased]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.3...HEAD
+[0.6.0-rc.3]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.2...v0.6.0-rc.3
 [0.6.0-rc.2]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.1...v0.6.0-rc.2
 [0.6.0-rc.1]: https://github.com/higerotech/bragi/compare/v0.5.0...v0.6.0-rc.1
 [0.5.0]: https://github.com/higerotech/bragi/compare/v0.5.0-rc.1...v0.5.0
