@@ -69,6 +69,8 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.10.0 -S warning \
             deploy/scripts/*.sh deploy/sync/*.sh deploy/tests/*.sh deploy/cd/*.sh deploy/respaldo/*.sh deploy/metricas/*.sh
+      - name: bragi-arranque recrea un Jellyfin sin red
+        run: bash deploy/tests/prueba-arranque.sh
       - name: Unidad systemd (sintaxis)
         run: |
           sudo install -m 0755 /bin/true /usr/local/sbin/bragi-arranque.sh

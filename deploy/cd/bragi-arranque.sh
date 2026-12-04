@@ -46,4 +46,27 @@ export IMAGE_TAG="$TAG"
 mapfile -t servicios < <(docker compose -p bragi config --services | grep -vx -e sync -e config)
 echo "bragi-arranque: IMAGE_TAG=$TAG, servicios: ${servicios[*]}"
 docker compose -p bragi up -d --no-deps --no-build "${servicios[@]}"
+
+# Arrancado y `healthy` no basta: el 2026-11-27, tras un apagon, el contenedor volvio SIN red (solo
+# `lo`, NetworkSettings.Networks vacio) y Jellyfin estuvo 7 dias inaccesible. El healthcheck lo daba
+# por sano porque pregunta a 127.0.0.1 desde dentro. Se comprueba como un cliente, por la IP LAN, y si
+# no responde se recrea el contenedor una vez. Si sigue sin responder, sale con error y systemd reintenta.
+LAN_IP=${HOST_LAN_IP:-$(leer_env HOST_LAN_IP)}
+ESPERA_ACCESO=${ESPERA_ACCESO:-30}   # intentos; el primer arranque sobre el HDD tarda ~3 min
+PAUSA_ACCESO=${PAUSA_ACCESO:-10}
+accesible() { curl -fsS -m 5 -o /dev/null "http://$LAN_IP:8096/health" 2>/dev/null; }
+esperar_acceso() {
+    for _ in $(seq 1 "$ESPERA_ACCESO"); do accesible && return 0; sleep "$PAUSA_ACCESO"; done
+    return 1
+}
+if [ -z "$LAN_IP" ]; then
+    echo "bragi-arranque: sin HOST_LAN_IP; no compruebo el acceso por la LAN"
+elif ! esperar_acceso; then
+    redes=$(docker inspect -f '{{len .NetworkSettings.Networks}}' bragi 2>/dev/null || echo "?")
+    echo "bragi-arranque: Jellyfin no responde en http://$LAN_IP:8096 (redes del contenedor: $redes); lo recreo"
+    docker compose -p bragi up -d --no-deps --no-build --force-recreate jellyfin
+    esperar_acceso || { echo "bragi-arranque: sigue sin responder tras recrearlo; systemd reintentara"; exit 1; }
+    echo "bragi-arranque: Jellyfin responde tras recrearlo"
+fi
+
 docker compose -p bragi ps --format '{{.Name}} {{.State}}'

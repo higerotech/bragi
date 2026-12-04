@@ -9,6 +9,16 @@ El cierre de cada gate AI-DLC corta versión (Gate 0 → 0.1.0, Gate 1 → 0.2.0
 
 ## [Unreleased]
 
+### Corregido
+- **Jellyfin podía quedar sin red tras un apagón y seguir marcado como sano.** Pasó el 2026-11-27 en
+  nidavellir: el contenedor volvió solo con `lo` y estuvo 7 días inaccesible por la LAN y por el
+  túnel, con `BragiCaido` encendida. El healthcheck no lo vio porque pregunta a `127.0.0.1`
+  desde dentro.
+  - `bragi-arranque` comprueba ahora `/health` por la IP LAN, como un cliente. Si no responde, recrea
+    el contenedor una vez. Si sigue sin responder, sale con error y systemd reintenta.
+  - El healthcheck exige además una interfaz distinta de `lo`. Un contenedor sin red sale `unhealthy`.
+  - Prueba nueva sin Docker en la CI: `deploy/tests/prueba-arranque.sh`.
+
 ## [0.6.0-rc.2] - 2026-10-26
 
 **Bragi corre en nidavellir** (ADR-0010). El corte se hizo el 2026-10-26, de 13:45:33 a 13:47:55 UTC,
