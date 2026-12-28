@@ -4,7 +4,7 @@
 * **Fecha:** 2026-09-17
 * **Decisores:** Jeremi
 * **Fase AI-DLC:** 02-design
-* **Versión:** 0.3.0
+* **Versión:** 0.4.0
 * **Alcance:** Jellyfin, túnel, tarea sync, montaje NFS y datos en midgard
 * **Metodología:** STRIDE por elemento del DFD + DREAD para priorizar
 
@@ -44,6 +44,7 @@ midgard; TB3 = red Docker; TB4 = midgard↔NAS.*
 | T10 | DB | D | Apagón corrompe SQLite (sin UPS) | Respaldo nocturno verificado (`integrity_check` + sha256) con restauración probada | ADR-0001, ADR-0008 |
 | T11 | Flujo 7/8 | T | Un commit malicioso en `main` se despliega solo | Ruleset Protect-MAIN (PR obligatorio); sync solo hace checkout, no ejecuta | ADR-0003 |
 | T12 | `.env` | I | `TUNNEL_TOKEN` filtrado permite suplantar el túnel | `.env` 0600, fuera del repo; rotación en el panel de CF. **Ocurrió** el 2026-09-18 al diagnosticar el `.env` y se rotó: sobre ficheros con secretos, solo recuentos y longitudes | RS07 |
+| T13 | Respaldos en el NAS | I | Quien lea el share obtiene los hashes de las contraseñas y los tokens de sesión | Cifrado con clave pública en el host; la privada, fuera de los hosts y del NAS. Residual: si se pierde, los respaldos no se abren | ADR-0011 |
 
 ## DREAD
 
@@ -63,6 +64,7 @@ quadrantChart
     T7 export NFS: [0.1, 0.5]
     T9 suspension CF: [0.5, 0.4]
     T10 SQLite y apagon: [0.5, 0.4]
+    T13 respaldos legibles: [0.1, 0.55]
 ```
 *Eje trazabilidad · DREAD residual · Gate 1. Con la zona aparte, T9 baja de impacto: una
 limitación ya no alcanza la landing ni el despliegue continuo.*

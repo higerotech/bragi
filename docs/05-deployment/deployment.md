@@ -164,7 +164,8 @@ sudo env BRAGI_CONTENEDOR=bragi HOST_LAN_IP=... LAN_SUBNET=... ADMIN_USUARIO=...
 `journalctl -u bragi-arranque` muestra la espera del NFS y la convergencia.
 
 ### 9. Respaldo nocturno (ADR-0008)
-Con el share `respaldos` del NAS exportado **solo** al appliance:
+Con `age` instalado y la clave pública en `/etc/respaldos.age.pub` (ADR-0011; la privada **nunca**
+va al host), y con el share `respaldos` del NAS exportado **solo** al appliance:
 
 ```bash
 sudo NAS=<ip-del-nas> bash /srv/apps/bragi/deploy/respaldo/instalar.sh
@@ -172,11 +173,21 @@ sudo systemctl start bragi-respaldo.service          # primer respaldo
 journalctl -u bragi-respaldo -n 5 -o cat              # "integrity_check ok" y "verificado"
 ```
 
+Una sola vez, para cifrar las copias anteriores a la ADR-0011:
+`sudo /usr/local/sbin/bragi-respaldar.sh cifrar-antiguos`.
+
 ### Restaurar un respaldo
-1. `sha256sum -c` del archivo en `/mnt/nas/respaldos/bragi/`.
+1. `sha256sum -c` del archivo en `/mnt/nas/respaldos/bragi/` y descifrarlo en Git Bash, desde el
+   equipo que tiene la clave privada (`CLAVE` es su fichero). PowerShell 5.1 estropea los datos
+   binarios en las tuberías:
+   ```bash
+   ssh <host> 'sudo cat /mnt/nas/respaldos/bragi/<archivo>.tar.gz.age' | age -d -i "$CLAVE" \
+     | ssh <host> 'umask 077; cat > <archivo>.tar.gz'
+   ```
+   Al terminar, borrar del host el archivo descifrado.
 2. Parar Bragi: `docker compose -p bragi -f /srv/apps/bragi/deploy/docker-compose.yml stop jellyfin`.
 3. Apartar la configuración actual, sin borrarla: `mv /var/lib/bragi/config /var/lib/bragi/config.roto-<fecha>`.
-4. `tar -C /var/lib/bragi -xzf <archivo>` y `chown -R bragi: /var/lib/bragi/config`.
+4. `tar -C /var/lib/bragi -xzf <archivo>.tar.gz` y `chown -R bragi: /var/lib/bragi/config`.
 5. Arrancar con `bragi-arranque.sh`. Jellyfin vuelve a descargar las carátulas en el siguiente escaneo.
 
 **Simulacro sin tocar producción** (hecho el 2026-09-18): extraer en un directorio temporal y

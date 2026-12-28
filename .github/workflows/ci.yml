@@ -71,6 +71,8 @@ jobs:
             deploy/scripts/*.sh deploy/sync/*.sh deploy/tests/*.sh deploy/cd/*.sh deploy/respaldo/*.sh deploy/metricas/*.sh
       - name: bragi-arranque recrea un Jellyfin sin red
         run: bash deploy/tests/prueba-arranque.sh
+      - name: El respaldo sale cifrado y se restaura (ADR-0011)
+        run: docker run --rm -v "$PWD/deploy:/d:ro" ubuntu:24.04 bash /d/tests/prueba-respaldo.sh
       - name: Unidad systemd (sintaxis)
         run: |
           sudo install -m 0755 /bin/true /usr/local/sbin/bragi-arranque.sh
