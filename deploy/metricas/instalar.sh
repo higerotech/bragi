@@ -23,7 +23,7 @@ install -d -m 0755 "$ESTADO_DIR"
 
 echo "== 2. Estado inicial del respaldo (si aun no lo ha escrito respaldar.sh)"
 if [ ! -s "$ESTADO_DIR/ultimo-exito" ] && ls "$RESPALDOS" >/dev/null 2>&1; then
-    ultimo=$(ls -1t "$RESPALDOS"/bragi-config-*.tar.gz 2>/dev/null | head -1)
+    ultimo=$(ls -1t "$RESPALDOS"/bragi-config-*.tar.gz.age 2>/dev/null | head -1)
     if [ -n "$ultimo" ] && (cd "$RESPALDOS" && sha256sum -c --quiet "$(basename "$ultimo").sha256"); then
         echo "$(stat -c %Y "$ultimo") $(stat -c %s "$ultimo")" > "$ESTADO_DIR/ultimo-exito"
         echo "   sembrado desde $(basename "$ultimo")"
