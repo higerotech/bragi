@@ -12,6 +12,8 @@ PUNTO=${PUNTO:-/mnt/nas/respaldos}
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 [ "$(id -u)" = 0 ] || { echo "ejecutar con sudo"; exit 1; }
+command -v age >/dev/null || { echo "falta age (apt-get install age)"; exit 1; }
+[ -s /etc/respaldos.age.pub ] || { echo "falta la clave publica de age en /etc/respaldos.age.pub (ADR-0011)"; exit 1; }
 
 echo "== 1. Montaje NFS en $PUNTO"
 if ! grep -q "[[:space:]]${PUNTO}[[:space:]]" /etc/fstab; then

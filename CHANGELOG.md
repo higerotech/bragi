@@ -9,6 +9,20 @@ El cierre de cada gate AI-DLC corta versión (Gate 0 → 0.1.0, Gate 1 → 0.2.0
 
 ## [Unreleased]
 
+## [0.6.0-rc.4] - 2026-12-28
+
+El respaldo nocturno deja de subir en claro al NAS. Ya está instalado en nidavellir desde el 2026-12-28; no deja
+pasos a mano. Sigue siendo candidata del Gate 5.
+
+### Seguridad
+- **El respaldo nocturno sale cifrado del host** con `age` y una clave pública (ADR-0011, T13). Sin la
+  clave falla en vez de subir en claro. La carpeta del NAS pasa a 700 y los ficheros a 600.
+  `bragi-respaldar.sh cifrar-antiguos` cifra las copias anteriores.
+
+### Cambiado
+- La retención ordena por el nombre del archivo y no por su fecha de modificación.
+- Prueba nueva en la CI: `deploy/tests/prueba-respaldo.sh`.
+
 ## [0.6.0-rc.3] - 2026-12-04
 
 Corrige el incidente del 2026-11-27: tras un apagón, Jellyfin volvió sin red y estuvo 7 días
@@ -240,7 +254,8 @@ publica la primera `bragi-sync` para el receptor.
   escenarios de abuso, C4 de contexto, journey, requirementDiagram, DFD y DREAD inicial.
 - Checklists de gates 0–5.
 
-[Unreleased]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.3...HEAD
+[Unreleased]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.4...HEAD
+[0.6.0-rc.4]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.3...v0.6.0-rc.4
 [0.6.0-rc.3]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.2...v0.6.0-rc.3
 [0.6.0-rc.2]: https://github.com/higerotech/bragi/compare/v0.6.0-rc.1...v0.6.0-rc.2
 [0.6.0-rc.1]: https://github.com/higerotech/bragi/compare/v0.5.0...v0.6.0-rc.1
